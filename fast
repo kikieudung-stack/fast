@@ -1,0 +1,158 @@
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local TweenService = game:GetService("TweenService")
+
+-- Chỉ chạy intro 1 lần
+if not _G.IntroShown then
+    _G.IntroShown = true
+
+    -- 1️⃣ Màn hình đen + chữ
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+    screenGui.IgnoreGuiInset = true
+    screenGui.ResetOnSpawn = false
+
+    local blackFrame = Instance.new("Frame")
+    blackFrame.BackgroundColor3 = Color3.new(0, 0, 0)
+    blackFrame.Size = UDim2.new(1, 0, 1, 0)
+    blackFrame.Parent = screenGui
+
+    local textLabel = Instance.new("TextLabel")
+    textLabel.Size = UDim2.new(1, 0, 1, 0)
+    textLabel.BackgroundTransparency = 1
+    textLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+    textLabel.Font = Enum.Font.SourceSansBold
+    textLabel.TextScaled = true
+    textLabel.Text = ""
+    textLabel.Parent = blackFrame
+
+    -- Phát sáng chữ
+    local stroke = Instance.new("UIStroke")
+    stroke.Thickness = 2
+    stroke.Color = Color3.new(1, 1, 1)
+    stroke.Parent = textLabel
+
+    -- Gradient cầu vồng 7 sắc
+    local gradient = Instance.new("UIGradient")
+    gradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 0)),    -- Đỏ
+        ColorSequenceKeypoint.new(0.16, Color3.fromRGB(255, 127, 0)), -- Cam
+        ColorSequenceKeypoint.new(0.33, Color3.fromRGB(255, 255, 0)), -- Vàng
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 255, 0)),    -- Xanh lá
+        ColorSequenceKeypoint.new(0.66, Color3.fromRGB(0, 0, 255)),   -- Xanh dương
+        ColorSequenceKeypoint.new(0.83, Color3.fromRGB(75, 0, 130)),  -- Chàm
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(148, 0, 211))     -- Tím
+    })
+    gradient.Rotation = 0
+    gradient.Parent = textLabel
+
+    -- Animation gradient chạy
+    task.spawn(function()
+        while screenGui.Parent do
+            for i = 0, 360, 2 do
+                gradient.Rotation = i
+                task.wait(0.02)
+            end
+        end
+    end)
+
+    -- Hàm gõ chữ + rung + zoom
+    local function typeWriter(label, text, delayTime)
+        for i = 1, #text do
+            label.Text = string.sub(text, 1, i)
+
+            -- Rung nhẹ chữ
+            local randomOffset = Vector2.new(math.random(-2, 2), math.random(-2, 2))
+            label.Position = UDim2.new(0, randomOffset.X, 0, randomOffset.Y)
+            TweenService:Create(label, TweenInfo.new(0.05), {Position = UDim2.new(0, 0, 0, 0)}):Play()
+
+            -- Zoom chữ (scale nhỏ rồi về bình thường)
+            label.TextSize = label.TextSize * 1.2
+            TweenService:Create(label, TweenInfo.new(0.1), {TextSize = label.TextSize / 1.2}):Play()
+
+            -- Hiệu ứng stroke sáng nhẹ
+            stroke.Transparency = 0.2
+            TweenService:Create(stroke, TweenInfo.new(0.15), {Transparency = 0.8}):Play()
+
+            task.wait(delayTime)
+        end
+    end
+
+    typeWriter(textLabel, "fast and furious", 0.07)
+
+    task.wait(1.2)
+
+    -- Ẩn màn hình đen bằng Tween
+    TweenService:Create(blackFrame, TweenInfo.new(1), {BackgroundTransparency = 1}):Play()
+    TweenService:Create(textLabel, TweenInfo.new(1), {TextTransparency = 1}):Play()
+    task.wait(1)
+    screenGui:Destroy()
+end
+
+-- 2️⃣ Load Rayfield UI
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Hack LO",
+   Icon = 0,
+   LoadingTitle = "Rayfield Interface Suite",
+   LoadingSubtitle = "by fast and furious",
+   ShowText = "Rayfield",
+   Theme = "Default",
+   ToggleUIKeybind = "K",
+   DisableRayfieldPrompts = false,
+   DisableBuildWarnings = false,
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = nil,
+      FileName = "Big Hub"
+   },
+   Discord = {
+      Enabled = false,
+      Invite = "noinvitelink",
+      RememberJoins = true
+   },
+   KeySystem = false,
+   KeySettings = {
+      Title = "Untitled",
+      Subtitle = "Key System",
+      Note = "No method of obtaining the key is provided",
+      FileName = "Key",
+      SaveKey = true,
+      GrabKeyFromSite = false,
+      Key = {"Hello"}
+   }
+})
+
+-- Tạo tab và section
+local MainTab = Window:CreateTab("Home", nil)
+MainTab:CreateSection("Main")
+
+-- Biến lưu trạng thái toggle
+local fastAttackEnabled = false
+
+-- Toggle Fast Attack
+MainTab:CreateToggle({
+   Name = "fast and furious All Kiem",
+   CurrentValue = false,
+   Flag = "Toggle1",
+   Callback = function(Value)
+      fastAttackEnabled = Value
+   end,
+})
+
+-- 3️⃣ Loop Fast Attack tối ưu
+task.spawn(function()
+    while task.wait() do
+        if fastAttackEnabled then
+            local char = LocalPlayer.Character
+            local tool = char and char:FindFirstChildOfClass("Tool")
+            if tool then
+                local remote = tool:FindFirstChild("Hitbox")
+                if remote and remote:IsA("RemoteEvent") then
+                    remote:FireServer()
+                end
+            end
+        end
+    end
+end)
